@@ -3,7 +3,7 @@
 ## Tavern is a tavern simulator written in C and uses ncurses.
 
 > [!IMPORTANT]
-> I'm a college student and I work on `kameleon` in my free time, so updates and issue replies might be a bit slow when classes or exams get busy. If you'd like to support the project, you can [buy me a coffee](https://buymeacoffee.com/terra2o)!
+> I'm a college student and I work on `tavern` in my free time, so updates and issue replies might be a bit slow when classes or exams get busy. If you'd like to support the project, you can [buy me a coffee](https://buymeacoffee.com/terra2o)!
 
 <p align="center">
 	<img src="assets/screenshot.jpg" width="822">
