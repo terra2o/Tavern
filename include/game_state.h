@@ -34,6 +34,7 @@ typedef struct World {
     int day;        /* This is absolute day since game started */
     MessageLog log; /* Logs of events happening */
     PendingEventType pending_event;
+    int pending_event_race;
 
     /* Pool of every kingdom that exists. Type is forward-declared (not
        #include "kingdom.h") to avoid a circular include, since kingdom.h

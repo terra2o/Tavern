@@ -14,6 +14,8 @@
 #include "drink.h"
 #include "log.h"
 
+enum Race { HUMAN, DWARF, ELF, ORC, RACE_COUNT };
+
 typedef struct Citizen {
     int age;
     float thirst;
@@ -30,6 +32,7 @@ typedef struct Citizen {
     float anger;                         /* 0.0 to 1.0 */
     int religion_id;                     /* -1 if no religion */
     float favour;                        /* opinion of player tavern */
+    enum Race race;
 } Citizen;
 
 typedef struct Population {
@@ -44,6 +47,9 @@ void population_init(Population *pop, int capacity);
 void population_free(Population *pop);
 void population_tick(Population *pop, MessageLog *log);
 void citizen_spawn(Population *pop);
+void citizen_spawn_for_kingdom(Population *pop, enum Race dominant_race);
+const char *race_name(enum Race race);
+const char *race_name_plural(enum Race race);
 
 /* Recomputes alive_count by scanning citizens[]. Only needed after
    bulk-loading citizens from a save, where alive_count wasn't tracked

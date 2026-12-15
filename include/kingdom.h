@@ -22,6 +22,8 @@ typedef struct Kingdom {
     int at_war;
     int our_kingdom_attack;
     int war_end_day;
+    enum Race dominant_race;
+    enum Race war_instigator_race;
 
     float inflation_rate;
     float money_supply_prev;

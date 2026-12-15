@@ -214,13 +214,14 @@ void process_payment(Kingdom *k, World *w, Tavern *b, int current_day)
    merchant must not each re-roll its prices, so this updates the
    merchant pool directly instead of going through whichever tavern
    happens to call it. */
-static void town_population_grow(Town *t, MessageLog *log)
+static void town_population_grow(Town *t, enum Race dominant_race,
+                                 MessageLog *log)
 {
     int new_citizens = (int)(frand() * 5.0f) + 1;
     int j;
 
     for (j = 0; j < new_citizens; j++)
-        citizen_spawn(&t->population);
+        citizen_spawn_for_kingdom(&t->population, dominant_race);
     population_tick(&t->population, log);
 }
 
@@ -242,7 +243,7 @@ static void world_tick(World *w)
         float inflation_growth;
 
         for (ti = 0; ti < k->town_count; ti++)
-            town_population_grow(&k->towns[ti], &w->log);
+            town_population_grow(&k->towns[ti], k->dominant_race, &w->log);
 
         inflation_growth = inflation_tick(k);
 
@@ -293,7 +294,15 @@ static void world_tick(World *w)
             if (k1->relationship_points[kj] <= -50 && !k1->at_war &&
                 !k2->at_war) {
                 if (frand() < 0.05f) { /* slight chance */
-                    event_war(k1, w);  /* k1 attacks k2 (simplified) */
+                    enum Race instigator_race = k1->dominant_race;
+                    if (k1->town_count > 0 &&
+                        k1->towns[0].population.count > 0) {
+                        int idx = rand() % k1->towns[0].population.count;
+                        if (k1->towns[0].population.citizens[idx].alive)
+                            instigator_race =
+                                k1->towns[0].population.citizens[idx].race;
+                    }
+                    event_war(k1, w, instigator_race);
                 }
             }
         }
@@ -717,6 +726,8 @@ void init_new_game(World *w)
 
     kingdom.inflation_rate = 1.0f;
     kingdom.money_supply_prev = 0.0f;
+    kingdom.dominant_race = (enum Race)(rand() % RACE_COUNT);
+    kingdom.war_instigator_race = HUMAN;
     kingdom_towns_init(&kingdom, MAX_TOWNS);
 
     town.last_advertised_day = 0;
@@ -729,7 +740,7 @@ void init_new_game(World *w)
         cat_spawn(&town.cats);
     population_init(&town.population, 100000);
     for (i = 0; i < 150; i++) {
-        citizen_spawn(&town.population);
+        citizen_spawn_for_kingdom(&town.population, kingdom.dominant_race);
         if (i < RELIGION_COUNT) {
             town.population.citizens[i].religion_id = i;
         }

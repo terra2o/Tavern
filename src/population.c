@@ -16,6 +16,38 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+const char *race_name(enum Race race)
+{
+    switch (race) {
+    case HUMAN:
+        return "Human";
+    case DWARF:
+        return "Dwarf";
+    case ELF:
+        return "Elf";
+    case ORC:
+        return "Orc";
+    default:
+        return "Human";
+    }
+}
+
+const char *race_name_plural(enum Race race)
+{
+    switch (race) {
+    case HUMAN:
+        return "Humans";
+    case DWARF:
+        return "Dwarves";
+    case ELF:
+        return "Elves";
+    case ORC:
+        return "Orcs";
+    default:
+        return "Humans";
+    }
+}
+
 void population_init(Population *pop, int capacity)
 {
     pop->capacity = capacity;
@@ -104,9 +136,21 @@ void citizen_spawn(Population *pop)
     c->anger = 0.0f;
     c->religion_id = -1;
     c->favour = 0.0f;
+    c->race = (enum Race)(rand() % RACE_COUNT);
 
     pop->count++;
     pop->alive_count++;
+}
+
+void citizen_spawn_for_kingdom(Population *pop, enum Race dominant_race)
+{
+    int prev_count = pop->count;
+
+    citizen_spawn(pop);
+    if (pop->count > prev_count && dominant_race >= HUMAN &&
+        dominant_race < RACE_COUNT && frand() < 0.7f) {
+        pop->citizens[pop->count - 1].race = dominant_race;
+    }
 }
 
 #define THIRST_GROWTH_PER_DAY 0.08f

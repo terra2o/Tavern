@@ -332,13 +332,14 @@ void draw_ui(Tavern *b, int day, int action_num, int actions_per_day, Town *t,
     }
 
     if (k->at_war) {
+        const char *war_race = race_name(k->war_instigator_race);
         attron(A_BOLD | COLOR_PAIR(COLOR_WARNING));
         if (k->our_kingdom_attack)
             mvprintw(++left_panel_y, 2,
-                     "** AT WAR (your kingdom is attacking) **");
+                     "** AT WAR (%s war, kingdom attacking) **", war_race);
         else
             mvprintw(++left_panel_y, 2,
-                     "** AT WAR (your kingdom is defending) **");
+                     "** AT WAR (%s war, kingdom defending) **", war_race);
         attroff(A_BOLD | COLOR_PAIR(COLOR_WARNING));
     }
 
@@ -426,9 +427,14 @@ void draw_ui(Tavern *b, int day, int action_num, int actions_per_day, Town *t,
 
     /* --- FIGHT EVENT OVERLAY --- */
     if (ui_state->mode == UI_MODE_FIGHT) {
+        char msg[128];
+        char title[96];
+        const char *race_str = race_name((enum Race)w->pending_event_race);
         string_array_count = 0;
-        PUSH_STR(string_array, string_array_count,
-                 "Two patrons are throwing fists.");
+        tavern_snprintf(msg, sizeof(msg),
+                        "A %s patron started a brawl in your tavern!",
+                        race_str);
+        PUSH_STR(string_array, string_array_count, msg);
         PUSH_STR(string_array, string_array_count, "What do you do?");
         PUSH_STR(string_array, string_array_count, "");
         PUSH_STR(string_array, string_array_count,
@@ -438,11 +444,19 @@ void draw_ui(Tavern *b, int day, int action_num, int actions_per_day, Town *t,
         PUSH_STR(string_array, string_array_count,
                  "3 - Ignore it        (rep -0.30)");
 
-        draw_centered_box(52, 11, max_x, max_y, "!! A BRAWL HAS BEGUN !!");
+        tavern_snprintf(title, sizeof(title), "!! A %s BRAWL HAS BEGUN !!",
+                        race_str);
+        draw_centered_box(56, 11, max_x, max_y, title);
     }
     /* --- VOMIT EVENT OVERLAY --- */
     if (ui_state->mode == UI_MODE_VOMIT) {
+        char msg[128];
+        char title[96];
+        const char *race_str = race_name((enum Race)w->pending_event_race);
         string_array_count = 0;
+        tavern_snprintf(msg, sizeof(msg), "A %s patron puked everywhere!",
+                        race_str);
+        PUSH_STR(string_array, string_array_count, msg);
         PUSH_STR(string_array, string_array_count, "What do you do?");
         PUSH_STR(string_array, string_array_count, "");
         PUSH_STR(string_array, string_array_count,
@@ -453,12 +467,20 @@ void draw_ui(Tavern *b, int day, int action_num, int actions_per_day, Town *t,
             string_array, string_array_count,
             "3 - Ignore it               (-50 customers next day, rep -0.30)");
 
-        draw_centered_box(52, 11, max_x, max_y,
-                          "!! SOMEONE JUST PUKED EVERYWHERE !!");
+        tavern_snprintf(title, sizeof(title), "!! A %s PUKED EVERYWHERE !!",
+                        race_str);
+        draw_centered_box(56, 12, max_x, max_y, title);
     }
     /* --- STEAL EVENT OVERLAY --- */
     if (ui_state->mode == UI_MODE_STEAL) {
+        char msg[128];
+        char title[96];
+        const char *race_str = race_name((enum Race)w->pending_event_race);
         string_array_count = 0;
+        tavern_snprintf(msg, sizeof(msg),
+                        "A %s patron is trying to steal some booze!",
+                        race_str);
+        PUSH_STR(string_array, string_array_count, msg);
         PUSH_STR(string_array, string_array_count, "What do you do?");
         PUSH_STR(string_array, string_array_count, "");
         PUSH_STR(string_array, string_array_count,
@@ -468,8 +490,9 @@ void draw_ui(Tavern *b, int day, int action_num, int actions_per_day, Town *t,
         PUSH_STR(string_array, string_array_count,
                  "3 - Ignore it             ($200)");
 
-        draw_centered_box(52, 11, max_x, max_y,
-                          "!! SOMEONE IS TRYING TO STEAL SOME BOOZE !!");
+        tavern_snprintf(title, sizeof(title),
+                        "!! A %s IS TRYING TO STEAL BOOZE !!", race_str);
+        draw_centered_box(56, 12, max_x, max_y, title);
     }
     /* --- CAT TROUBLE EVENT OVERLAY --- */
     if (ui_state->mode == UI_MODE_CAT_TROUBLE) {
@@ -489,9 +512,13 @@ void draw_ui(Tavern *b, int day, int action_num, int actions_per_day, Town *t,
     }
     /* --- WAR SOLDIERS EVENT OVERLAY --- */
     if (ui_state->mode == UI_MODE_WAR_SOLDIERS) {
+        char msg[128];
         string_array_count = 0;
-        PUSH_STR(string_array, string_array_count,
-                 "A squad of soldiers marches in demanding free drinks.");
+        tavern_snprintf(
+            msg, sizeof(msg),
+            "A squad of %s soldiers marches in demanding free drinks.",
+            race_name(k->war_instigator_race));
+        PUSH_STR(string_array, string_array_count, msg);
         PUSH_STR(string_array, string_array_count, "What do you do?");
         PUSH_STR(string_array, string_array_count, "");
         PUSH_STR(string_array, string_array_count,
@@ -501,27 +528,37 @@ void draw_ui(Tavern *b, int day, int action_num, int actions_per_day, Town *t,
         PUSH_STR(string_array, string_array_count,
                  "3 - Refuse them            (rep -0.30, risky)");
 
-        draw_centered_box(60, 11, max_x, max_y, "!! SOLDIERS DEMAND DRINKS !!");
+        draw_centered_box(64, 11, max_x, max_y, "!! SOLDIERS DEMAND DRINKS !!");
     }
     /* --- WAR REFUGEES EVENT OVERLAY --- */
     if (ui_state->mode == UI_MODE_WAR_REFUGEES) {
+        char msg[128];
         string_array_count = 0;
-        PUSH_STR(string_array, string_array_count,
-                 "A crowd of war refugees seeks shelter in your tavern.");
+        tavern_snprintf(
+            msg, sizeof(msg),
+            "Refugees from the %s war seek shelter in your tavern.",
+            race_name(k->war_instigator_race));
+        PUSH_STR(string_array, string_array_count, msg);
         PUSH_STR(string_array, string_array_count, "What do you do?");
         PUSH_STR(string_array, string_array_count, "");
         PUSH_STR(string_array, string_array_count,
-                 "1 - Welcome them (rep +0.25, pop +20)");
+                 "1 - Welcome them (rep +0.25, pop +15)");
         PUSH_STR(string_array, string_array_count,
                  "2 - Charge entry ($300, rep -0.10)");
         PUSH_STR(string_array, string_array_count,
                  "3 - Turn them away (rep -0.40)");
 
-        draw_centered_box(60, 11, max_x, max_y, "!! WAR REFUGEES ARRIVE !!");
+        draw_centered_box(64, 11, max_x, max_y, "!! WAR REFUGEES ARRIVE !!");
     }
     /* --- WAR EVENT OVERLAY --- */
     if (ui_state->mode == UI_MODE_WAR && war->our_kingdom_attack == 1) {
+        char title[96];
+        char msg[128];
         string_array_count = 0;
+        tavern_snprintf(msg, sizeof(msg),
+                        "%s citizens in your kingdom started a war!",
+                        race_name(war->instigator_race));
+        PUSH_STR(string_array, string_array_count, msg);
         PUSH_STR(string_array, string_array_count, "What do you do?");
         PUSH_STR(string_array, string_array_count, "");
         PUSH_STR(string_array, string_array_count,
@@ -531,11 +568,18 @@ void draw_ui(Tavern *b, int day, int action_num, int actions_per_day, Town *t,
         PUSH_STR(string_array, string_array_count,
                  "3. Ignore it             (rep -0.50, not risky)");
 
-        draw_centered_box(
-            60, 11, max_x, max_y,
-            "!! YOUR KINGDOM JUST STARTED ATTACKING ANOTHER KINGDOM !!");
+        tavern_snprintf(title, sizeof(title),
+                        "!! %s WAR STARTED BY YOUR KINGDOM !!",
+                        race_name(war->instigator_race));
+        draw_centered_box(64, 12, max_x, max_y, title);
     } else if (ui_state->mode == UI_MODE_WAR && war->our_kingdom_attack == 0) {
+        char title[96];
+        char msg[128];
         string_array_count = 0;
+        tavern_snprintf(msg, sizeof(msg),
+                        "%s forces from another kingdom are attacking!",
+                        race_name(war->instigator_race));
+        PUSH_STR(string_array, string_array_count, msg);
         PUSH_STR(string_array, string_array_count, "What do you do?");
         PUSH_STR(string_array, string_array_count, "");
         PUSH_STR(string_array, string_array_count,
@@ -545,9 +589,10 @@ void draw_ui(Tavern *b, int day, int action_num, int actions_per_day, Town *t,
         PUSH_STR(string_array, string_array_count,
                  "3. Ignore it             (rep -0.50, not risky)");
 
-        draw_centered_box(60, 11, max_x, max_y,
-                          "!! YOUR KINGDOM JUST STARTED BEING ATTACKED BY "
-                          "ANOTHER KINGDOM !!");
+        tavern_snprintf(title, sizeof(title),
+                        "!! %s FORCES ATTACK YOUR KINGDOM !!",
+                        race_name(war->instigator_race));
+        draw_centered_box(64, 12, max_x, max_y, title);
     }
 
     /* --- SUPPLIER SCREEN --- */
@@ -701,7 +746,13 @@ void draw_ui(Tavern *b, int day, int action_num, int actions_per_day, Town *t,
     }
 
     if (ui_state->mode == UI_MODE_WAR_ATTACK) {
+        char title[96];
+        char msg[128];
         string_array_count = 0;
+        tavern_snprintf(msg, sizeof(msg),
+                        "%s troops from the rival side come by your tavern.",
+                        race_name(k->war_instigator_race));
+        PUSH_STR(string_array, string_array_count, msg);
         PUSH_STR(string_array, string_array_count, "What do you do?");
         PUSH_STR(string_array, string_array_count, "");
         PUSH_STR(string_array, string_array_count,
@@ -709,8 +760,10 @@ void draw_ui(Tavern *b, int day, int action_num, int actions_per_day, Town *t,
         PUSH_STR(string_array, string_array_count,
                  "2. Go and attack them (very risky)");
 
-        draw_centered_box(60, 11, max_x, max_y,
-                          "!! THE OTHER SIDE'S TROOPS COME BY YOUR TAVERN !!");
+        tavern_snprintf(title, sizeof(title),
+                        "!! %s TROOPS APPROACH YOUR TAVERN !!",
+                        race_name(k->war_instigator_race));
+        draw_centered_box(64, 12, max_x, max_y, title);
     }
 
     refresh();
@@ -848,6 +901,9 @@ static void ui_handle_number_input(int ch, UiState *ui_state, World *w)
 
 static void ui_handle_fight(int ch, UiState *ui_state, Tavern *b, World *w)
 {
+    const char *race_str = race_name((enum Race)w->pending_event_race);
+    char buf[160];
+
     /* NOTE: maybe i should refactor this? or ui.c in general because
        i don't want logic in ui.c */
     switch (ch) {
@@ -856,17 +912,19 @@ static void ui_handle_fight(int ch, UiState *ui_state, Tavern *b, World *w)
             b->money -= 50.0f;
             b->reputation -= 0.15f;
             b->reputation = CLAMP(b->reputation, 0.0f, 1.0f);
-            log_message(
-                &w->log,
-                "You called the guard. The brawlers were removed. Cost: $50.",
-                LOG_INFO);
+            tavern_snprintf(buf, sizeof(buf),
+                            "You called the guard. The %s brawler was "
+                            "removed. Cost: $50.",
+                            race_str);
+            log_message(&w->log, buf, LOG_INFO);
         } else {
             b->reputation -= 0.15;
             b->reputation = CLAMP(b->reputation, 0.0f, 1.0f);
-            log_message(&w->log,
-                        "You called the guard but couldn't cover the fee. Rep "
-                        "took a hit.",
-                        LOG_WARN);
+            tavern_snprintf(buf, sizeof(buf),
+                            "You called the guard on the %s brawler but "
+                            "couldn't cover the fee. Rep took a hit.",
+                            race_str);
+            log_message(&w->log, buf, LOG_WARN);
         }
         ui_state->fight.resolved = 1;
         break;
@@ -877,9 +935,11 @@ static void ui_handle_fight(int ch, UiState *ui_state, Tavern *b, World *w)
     case '3':
         b->reputation -= 0.30f;
         b->reputation = CLAMP(b->reputation, 0.0f, 1.0f);
-        log_message(&w->log,
-                    "You ignored the brawl. Several customers left in disgust.",
-                    LOG_WARN);
+        tavern_snprintf(buf, sizeof(buf),
+                        "You ignored the %s brawl. Several customers left "
+                        "in disgust.",
+                        race_str);
+        log_message(&w->log, buf, LOG_WARN);
         ui_state->fight.resolved = 1;
         break;
     }
@@ -887,6 +947,9 @@ static void ui_handle_fight(int ch, UiState *ui_state, Tavern *b, World *w)
 
 static void ui_handle_vomit(int ch, UiState *ui_state, Tavern *b, World *w)
 {
+    const char *race_str = race_name((enum Race)w->pending_event_race);
+    char buf[160];
+
     switch (ch) {
     case '1':
         b->handsomeness -= 0.20;
@@ -903,7 +966,11 @@ static void ui_handle_vomit(int ch, UiState *ui_state, Tavern *b, World *w)
     case '3':
         b->reputation -= 0.30f;
         b->reputation = CLAMP(b->reputation, 0.0f, 1.0f);
-        log_message(&w->log, "You ignored it. People are disgusted.", LOG_WARN);
+        tavern_snprintf(buf, sizeof(buf),
+                        "You ignored the %s patron's mess. People are "
+                        "disgusted.",
+                        race_str);
+        log_message(&w->log, buf, LOG_WARN);
         ui_state->vomit.resolved = 1;
         break;
     }
@@ -919,44 +986,46 @@ static void ui_handle_war(int ch, UiState *ui_state, Tavern *b, Kingdom *k,
 }
 
 static void ui_handle_war_soldiers(int ch, UiState *ui_state, Tavern *b,
-                                   World *w)
+                                   const Kingdom *k, World *w)
 {
     if (ch < '1' || ch > '3')
         return;
-    handle_war_soldiers(ch - '0', b, w);
+    handle_war_soldiers(ch - '0', b, k, w);
     ui_state->war_soldiers.resolved = 1;
 }
 
 static void ui_handle_war_refugees(int ch, UiState *ui_state, Tavern *b,
-                                   Town *t, World *w)
+                                   Town *t, const Kingdom *k, World *w)
 {
     if (ch < '1' || ch > '3')
         return;
-    handle_war_refugees(ch - '0', b, t, w);
+    handle_war_refugees(ch - '0', b, t, k, w);
     ui_state->war_refugees.resolved = 1;
 }
 
-static void ui_handle_war_attack(int ch, UiState *ui_state, Tavern *b, World *w)
+static void ui_handle_war_attack(int ch, UiState *ui_state, Tavern *b,
+                                 const Kingdom *k, World *w)
 {
     if (ch < '1' || ch > '2')
         return;
-    handle_war_attack(ch - '0', b, w);
+    handle_war_attack(ch - '0', b, k, w);
     ui_state->war_attack.resolved = 1;
 }
 
 static void ui_handle_steal(int ch, UiState *ui_state, Tavern *b, World *w)
 {
+    enum Race race = (enum Race)w->pending_event_race;
     switch (ch) {
     case '1':
-        handle_steal(1, b, w);
+        handle_steal(1, b, w, race);
         ui_state->steal.resolved = 1;
         break;
     case '2':
-        handle_steal(2, b, w);
+        handle_steal(2, b, w, race);
         ui_state->steal.resolved = 1;
         break;
     case '3':
-        handle_steal(3, b, w);
+        handle_steal(3, b, w, race);
         ui_state->steal.resolved = 1;
         break;
     }
@@ -1213,11 +1282,11 @@ void ui_handle_input(int ch, UiState *ui_state, Tavern *b, Town *t, Kingdom *k,
     } else if (ui_state->mode == UI_MODE_WAR) {
         ui_handle_war(ch, ui_state, b, k, w);
     } else if (ui_state->mode == UI_MODE_WAR_SOLDIERS) {
-        ui_handle_war_soldiers(ch, ui_state, b, w);
+        ui_handle_war_soldiers(ch, ui_state, b, k, w);
     } else if (ui_state->mode == UI_MODE_WAR_REFUGEES) {
-        ui_handle_war_refugees(ch, ui_state, b, t, w);
+        ui_handle_war_refugees(ch, ui_state, b, t, k, w);
     } else if (ui_state->mode == UI_MODE_WAR_ATTACK) {
-        ui_handle_war_attack(ch, ui_state, b, w);
+        ui_handle_war_attack(ch, ui_state, b, k, w);
     } else if (ui_state->mode == UI_MODE_SUPPLIER) {
         ui_handle_supplier(ch, ui_state, b, t, w);
     } else if (ui_state->mode == UI_MODE_WINE_VARIETY) {
