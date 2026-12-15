@@ -337,8 +337,8 @@ static void write_town(FILE *f, const Town *t)
                 c->last_drink_day, c->favorite_tavern_id);
         for (d = 0; d < DRINK_COUNT; d++)
             fprintf(f, ",%f", c->drink_preference[d]);
-        fprintf(f, ",%f,%f,%d,%d,%d,%f\n", c->health, c->anger, c->homeless,
-                c->alive, c->religion_id, c->favour);
+        fprintf(f, ",%f,%f,%d,%d,%d,%f,%d\n", c->health, c->anger, c->homeless,
+                c->alive, c->religion_id, c->favour, (int)c->race);
     }
     fprintf(f, "\n");
 
@@ -387,6 +387,8 @@ int save_game(const char *path, const World *w)
         fprintf(f, "at_war=%d\n", k->at_war);
         fprintf(f, "our_kingdom_attack=%d\n", k->our_kingdom_attack);
         fprintf(f, "war_end_day=%d\n", k->war_end_day);
+        fprintf(f, "dominant_race=%d\n", (int)k->dominant_race);
+        fprintf(f, "war_instigator_race=%d\n", (int)k->war_instigator_race);
         fprintf(f, "inflation_rate=%.6f\n", k->inflation_rate);
         fprintf(f, "money_supply_prev=%.6f\n", k->money_supply_prev);
         fprintf(f, "player_town_id=%d\n\n", k->player_town_id);
@@ -450,8 +452,11 @@ int load_game(const char *path, World *w)
             section = KINGDOM;
             idx = world_add_kingdom(w, shell);
             current_kingdom = (idx >= 0) ? &w->kingdoms[idx] : NULL;
-            if (current_kingdom)
+            if (current_kingdom) {
+                current_kingdom->dominant_race = HUMAN;
+                current_kingdom->war_instigator_race = HUMAN;
                 kingdom_towns_init(current_kingdom, MAX_TOWNS);
+            }
             current_town = NULL;
             continue;
         }
@@ -506,6 +511,16 @@ int load_game(const char *path, World *w)
             sscanf(line, "our_kingdom_attack=%d",
                    &current_kingdom->our_kingdom_attack);
             sscanf(line, "war_end_day=%d", &current_kingdom->war_end_day);
+            {
+                int dom_race = -1;
+                int war_race = -1;
+                if (sscanf(line, "dominant_race=%d", &dom_race) == 1 &&
+                    dom_race >= HUMAN && dom_race < RACE_COUNT)
+                    current_kingdom->dominant_race = (enum Race)dom_race;
+                if (sscanf(line, "war_instigator_race=%d", &war_race) == 1 &&
+                    war_race >= HUMAN && war_race < RACE_COUNT)
+                    current_kingdom->war_instigator_race = (enum Race)war_race;
+            }
             sscanf(line, "inflation_rate=%f", &current_kingdom->inflation_rate);
             sscanf(line, "money_supply_prev=%f",
                    &current_kingdom->money_supply_prev);
@@ -529,6 +544,8 @@ int load_game(const char *path, World *w)
             int ok;
             int d;
             int n2;
+            int parsed;
+            int race_int;
 
             if (!current_town)
                 break;
@@ -560,9 +577,13 @@ int load_game(const char *path, World *w)
 
             c.religion_id = -1;
             c.favour = 0.0f;
-            int parsed =
-                sscanf(cursor, "%f,%f,%d,%d,%d,%f", &c.health, &c.anger,
-                       &c.homeless, &c.alive, &c.religion_id, &c.favour);
+            c.race = HUMAN;
+            race_int = HUMAN;
+            parsed = sscanf(cursor, "%f,%f,%d,%d,%d,%f,%d", &c.health, &c.anger,
+                            &c.homeless, &c.alive, &c.religion_id, &c.favour,
+                            &race_int);
+            if (parsed >= 7 && race_int >= HUMAN && race_int < RACE_COUNT)
+                c.race = (enum Race)race_int;
             if (parsed >= 4 && current_town->population.count <
                                    current_town->population.capacity) {
                 current_town->population

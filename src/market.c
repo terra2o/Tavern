@@ -10,6 +10,7 @@
 
 #include "market.h"
 #include "advertisement.h"
+#include "event.h"
 #include "pathway.h"
 #include "religion.h"
 #include "sim.h"
@@ -132,8 +133,9 @@ static int citizen_pick_tavern(Citizen *c, Town *town, int current_day,
     return 1;
 }
 
-static void citizen_visit(Citizen *c, Town *town, int tavern_idx, int drink,
-                          int current_day, DayResult *r)
+static void citizen_visit(Citizen *c, int citizen_idx, Town *town,
+                          int tavern_idx, int drink, int current_day,
+                          DayResult *r)
 {
     Tavern *b = &town->taverns[tavern_idx];
 
@@ -164,10 +166,7 @@ static void citizen_visit(Citizen *c, Town *town, int tavern_idx, int drink,
 
     c->anger = CLAMP(c->anger + ANGER_GAIN_PER_VISIT, 0.0f, 1.0f);
 
-    if (c->anger > ROWDY_ANGER_THRESHOLD)
-        r->rowdy_visitors++;
-    if (c->homeless || c->wealth < DESTITUTE_WEALTH_THRESHOLD)
-        r->destitute_visitors++;
+    event_check_visitor(c, citizen_idx, b, r);
 }
 
 static void citizen_order_food(Citizen *c, Tavern *b, DayResult *r,
@@ -223,8 +222,11 @@ void market_simulate_all(Town *town, World *w, DayResult *results)
     for (t = 0; t < town->tavern_count; t++) {
         results[t].customers = 0;
         results[t].revenue = 0.0f;
-        results[t].rowdy_visitors = 0;
-        results[t].destitute_visitors = 0;
+        results[t].last_visitor_idx = -1;
+        results[t].fight_instigator_idx = -1;
+        results[t].fight_target_idx = -1;
+        results[t].vomit_citizen_idx = -1;
+        results[t].thief_citizen_idx = -1;
         for (d = 0; d < DRINK_COUNT; d++) {
             results[t].sales[d] = 0;
             results[t].demand[d] = 0;
@@ -277,7 +279,8 @@ void market_simulate_all(Town *town, World *w, DayResult *results)
         results[tavern_idx].customers++;
         drinks_served[tavern_idx]++;
         deliveries_done[tavern_idx]++;
-        citizen_visit(c, town, tavern_idx, drink, w->day, &results[tavern_idx]);
+        citizen_visit(c, i, town, tavern_idx, drink, w->day,
+                      &results[tavern_idx]);
         citizen_order_food(c, &town->taverns[tavern_idx], &results[tavern_idx],
                            &deliveries_done[tavern_idx],
                            waiter_cap[tavern_idx]);

@@ -210,6 +210,7 @@ static void handle_pending_events(Tavern *b, Town *t, Kingdom *k, World *w,
         break;
     case EVENT_WAR:
         ui_state->war.our_kingdom_attack = k->our_kingdom_attack;
+        ui_state->war.instigator_race = k->war_instigator_race;
         event_handler(b, t, k, w, ui_state, actions_per_day, UI_MODE_WAR,
                       &ui_state->war.resolved);
         break;
@@ -246,9 +247,12 @@ static void run_end_of_day(Tavern *b, Town *t, Kingdom *k, World *w,
         random_war_event(k, w);
 
     if (k->at_war && w->day >= k->war_end_day) {
+        char war_end_buf[128];
         k->at_war = 0;
-        log_message(&w->log, "The war has ended. Peace returns to the land.",
-                    LOG_IMPORTANT);
+        tavern_snprintf(war_end_buf, sizeof(war_end_buf),
+                        "The %s war has ended. Peace returns to the land.",
+                        race_name(k->war_instigator_race));
+        log_message(&w->log, war_end_buf, LOG_IMPORTANT);
     }
 
     handle_pending_events(b, t, k, w, ui_state, actions_per_day);

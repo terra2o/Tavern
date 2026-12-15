@@ -39,9 +39,11 @@ It Features:
 - Cats!
 - Kingdoms becoming allies
 - Religion
+- Races (Humans, Dwarves, Elves, Orcs)
 
 Here's a to-do list for this game (The ones with strikethrough are done):
 
+- [ ] BUG: Not being able to serve despite not having that much drinks
 - *and much more stuff that could happen in an actual medieval tavern...*
 
 ## itch.io

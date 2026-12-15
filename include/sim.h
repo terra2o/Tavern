@@ -99,11 +99,12 @@ typedef struct {
     int food_sales[FOOD_COUNT];
     float revenue;
 
-    /* Who showed up, for event triggers: counts of visitors whose own
-       stats make trouble more likely, not a die roll. */
-    int rowdy_visitors;     /* anger above ROWDY_ANGER_THRESHOLD */
-    int destitute_visitors; /* homeless, or wealth below
-                               DESTITUTE_WEALTH_THRESHOLD */
+    /* actual visiting citizens who triggered events today (-1 if none) */
+    int last_visitor_idx;
+    int fight_instigator_idx;
+    int fight_target_idx;
+    int vomit_citizen_idx;
+    int thief_citizen_idx;
 } DayResult;
 
 typedef enum {
