@@ -122,8 +122,10 @@ void employee_tick_shift(Employee *emp)
     }
 }
 
-#define SOLO_BARTENDER_CAPACITY 20
-#define SOLO_WAITER_CAPACITY 20
+#define SOLO_BARTENDER_CAPACITY 30
+#define SOLO_WAITER_CAPACITY 30
+#define BASE_BARTENDER_CAPACITY 20
+#define BASE_WAITER_CAPACITY 20
 
 int employee_get_bartender_capacity(const struct Tavern *b)
 {
@@ -136,7 +138,7 @@ int employee_get_bartender_capacity(const struct Tavern *b)
     for (i = 0; i < b->employee_count; i++) {
         const Employee *emp = &b->employees[i];
         if (emp->role == ROLE_BARTENDER && emp->on_duty) {
-            int cap = 20 + (emp->stats.speed * 2) + emp->stats.skill;
+            int cap = BASE_BARTENDER_CAPACITY + (emp->stats.speed * 2) + emp->stats.skill;
             if (emp->energy < 20) {
                 cap = cap * emp->energy / 100;
                 if (cap < 5)
@@ -159,7 +161,7 @@ int employee_get_waiter_capacity(const struct Tavern *b)
     for (i = 0; i < b->employee_count; i++) {
         const Employee *emp = &b->employees[i];
         if (emp->role == ROLE_WAITER && emp->on_duty) {
-            int cap = 20 + (emp->stats.speed * 2) + emp->stats.stamina;
+            int cap = BASE_WAITER_CAPACITY + (emp->stats.speed * 2) + emp->stats.stamina;
             if (emp->energy < 20) {
                 cap = cap * emp->energy / 100;
                 if (cap < 5)
