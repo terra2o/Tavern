@@ -428,8 +428,9 @@ void handle_war_soldiers(int choice, Tavern *b, const Kingdom *k, World *w)
 
     switch (choice) {
     case 1: /* give free drinks */
-        /* TODO: remove drinks from inventory instead of cutting money */
-        b->money -= 200.0f;
+        b->drinks[DRINK_ALE].inventory.amount -= 20;
+        b->drinks[DRINK_WINE_APPLE].inventory.amount -= 5;
+        b->drinks[DRINK_WINE_GRAPE].inventory.amount -= 5;
         b->reputation += 0.20f;
         tavern_snprintf(buf, sizeof(buf),
                         "Free drinks for the %s troops. They'll remember "
@@ -438,7 +439,9 @@ void handle_war_soldiers(int choice, Tavern *b, const Kingdom *k, World *w)
         log_message(&w->log, buf, LOG_INFO);
         break;
     case 2: /* charge half */
-        b->money -= 100.0f;
+        b->drinks[DRINK_ALE].inventory.amount -= 10;
+        b->drinks[DRINK_WINE_APPLE].inventory.amount -= 2;
+        b->drinks[DRINK_WINE_GRAPE].inventory.amount -= 2;
         if (rand() % 2 == 0) {
             b->reputation += 0.05f;
             tavern_snprintf(buf, sizeof(buf),
@@ -468,7 +471,7 @@ void handle_war_soldiers(int choice, Tavern *b, const Kingdom *k, World *w)
             b->reputation -= 0.30f;
             tavern_snprintf(buf, sizeof(buf),
                             "You refused them. The %s soldiers trash the "
-                            "place on their way out.",
+                            "place on their way out. You pay for the damages.",
                             race_str);
             log_message(&w->log, buf, LOG_WARN);
         }
