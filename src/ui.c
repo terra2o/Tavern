@@ -394,21 +394,17 @@ void draw_ui(Tavern *b, int day, int action_num, int actions_per_day, Town *t,
         NumberInputState *ni = &ui_state->number_input;
         int input_y = max_y - 8;
 
-        /* TODO: make this *not* transparent */
-        /* Semi-transparent overlay effect using windows */
-        attron(A_DIM);
+        attron(A_REVERSE);
         mvprintw(input_y, 2, "%s", ni->prompt);
         mvprintw(input_y + 1, 2, "Value: ");
 
         /* Print buffer with highlight */
-        attron(A_REVERSE);
         mvprintw(input_y + 1, 9, "%-20s", ni->buffer);
-        attroff(A_REVERSE);
-        attroff(A_DIM);
 
-        mvprintw(input_y + 3, 2, "Enter number and press ENTER");
-        mvprintw(input_y + 4, 2, "Press ESC to cancel");
-        mvprintw(input_y + 5, 2, "UP/DOWN: scroll log");
+        mvprintw(input_y + 2, 2, "Enter number and press ENTER");
+        mvprintw(input_y + 3, 2, "Press ESC to cancel");
+        mvprintw(input_y + 4, 2, "UP/DOWN: scroll log");
+        attroff(A_REVERSE);
     }
 
     if (ui_state->mode == UI_MODE_RELIGION) {
