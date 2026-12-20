@@ -213,35 +213,36 @@ void market_simulate_all(Town *town, World *w, DayResult *results)
     int deliveries_done[MAX_TAVERNS] = {0};
     int lost_to_bartender[MAX_TAVERNS] = {0};
     int lost_to_waiter[MAX_TAVERNS] = {0};
-    /* TODO: refactor this. unreadable */
-    int t;
-    int d;
-    int f;
-    int i;
+    int tavern_i;
+    int drink_i;
+    int food_i;
+    int citizen_i;
 
-    for (t = 0; t < town->tavern_count; t++) {
-        results[t].customers = 0;
-        results[t].revenue = 0.0f;
-        results[t].last_visitor_idx = -1;
-        results[t].fight_instigator_idx = -1;
-        results[t].fight_target_idx = -1;
-        results[t].vomit_citizen_idx = -1;
-        results[t].thief_citizen_idx = -1;
-        for (d = 0; d < DRINK_COUNT; d++) {
-            results[t].sales[d] = 0;
-            results[t].demand[d] = 0;
+    for (tavern_i = 0; tavern_i < town->tavern_count; tavern_i++) {
+        results[tavern_i].customers = 0;
+        results[tavern_i].revenue = 0.0f;
+        results[tavern_i].last_visitor_idx = -1;
+        results[tavern_i].fight_instigator_idx = -1;
+        results[tavern_i].fight_target_idx = -1;
+        results[tavern_i].vomit_citizen_idx = -1;
+        results[tavern_i].thief_citizen_idx = -1;
+        for (drink_i = 0; drink_i < DRINK_COUNT; drink_i++) {
+            results[tavern_i].sales[drink_i] = 0;
+            results[tavern_i].demand[drink_i] = 0;
         }
-        for (f = 0; f < FOOD_COUNT; f++)
-            results[t].food_sales[f] = 0;
+        for (food_i = 0; food_i < FOOD_COUNT; food_i++)
+            results[tavern_i].food_sales[food_i] = 0;
 
-        bartender_cap[t] = employee_get_bartender_capacity(&town->taverns[t]);
-        waiter_cap[t] = employee_get_waiter_capacity(&town->taverns[t]);
+        bartender_cap[tavern_i] =
+            employee_get_bartender_capacity(&town->taverns[tavern_i]);
+        waiter_cap[tavern_i] =
+            employee_get_waiter_capacity(&town->taverns[tavern_i]);
     }
 
     ads_loss_fraction = no_customers_because_no_ads(w->day, town);
 
-    for (i = 0; i < town->population.count; i++) {
-        Citizen *c = &town->population.citizens[i];
+    for (citizen_i = 0; citizen_i < town->population.count; citizen_i++) {
+        Citizen *c = &town->population.citizens[citizen_i];
         int tavern_idx, drink;
 
         if (!c->alive)
@@ -279,7 +280,7 @@ void market_simulate_all(Town *town, World *w, DayResult *results)
         results[tavern_idx].customers++;
         drinks_served[tavern_idx]++;
         deliveries_done[tavern_idx]++;
-        citizen_visit(c, i, town, tavern_idx, drink, w->day,
+        citizen_visit(c, citizen_i, town, tavern_idx, drink, w->day,
                       &results[tavern_idx]);
         citizen_order_food(c, &town->taverns[tavern_idx], &results[tavern_idx],
                            &deliveries_done[tavern_idx],
@@ -294,30 +295,30 @@ void market_simulate_all(Town *town, World *w, DayResult *results)
             lost_to_ads);
         log_message(&w->log, buf, LOG_WARN);
     }
-    for (t = 0; t < town->tavern_count; t++) {
-        if (lost_to_pathway[t] > 0) {
+    for (tavern_i = 0; tavern_i < town->tavern_count; tavern_i++) {
+        if (lost_to_pathway[tavern_i] > 0) {
             char buf[128];
             tavern_snprintf(buf, sizeof(buf),
                             "%d customers turned back at tavern #%d - the "
                             "pathway is too dirty",
-                            lost_to_pathway[t], t);
+                            lost_to_pathway[tavern_i], tavern_i);
             log_message(&w->log, buf, LOG_WARN);
         }
-        if (t == town->player_tavern_id) {
-            if (lost_to_bartender[t] > 0) {
+        if (tavern_i == town->player_tavern_id) {
+            if (lost_to_bartender[tavern_i] > 0) {
                 char buf[128];
                 tavern_snprintf(
                     buf, sizeof(buf),
                     "%d customers could not get drinks - need more bartenders!",
-                    lost_to_bartender[t]);
+                    lost_to_bartender[tavern_i]);
                 log_message(&w->log, buf, LOG_WARN);
             }
-            if (lost_to_waiter[t] > 0) {
+            if (lost_to_waiter[tavern_i] > 0) {
                 char buf[128];
                 tavern_snprintf(
                     buf, sizeof(buf),
                     "%d customers left without drinks - need more waiters!",
-                    lost_to_waiter[t]);
+                    lost_to_waiter[tavern_i]);
                 log_message(&w->log, buf, LOG_WARN);
             }
         }
